@@ -6,8 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Steven Storie" }]
-# Kept in step with app/requirements.txt and ingester/requirements.txt, which
-# the deploy timer and the Dockerfile install from.
+# Locked in uv.lock. requirements.txt (and requirements-dev.txt, with the dev extra) are uv's exports of it, which
+# the deploy timer, the Dockerfile and CI install from; the weekly lock refresh exports them again.
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",

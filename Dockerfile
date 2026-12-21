@@ -8,9 +8,9 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
-COPY app/requirements.txt app/requirements.txt
-COPY ingester/requirements.txt ingester/requirements.txt
-RUN pip install -r app/requirements.txt -r ingester/requirements.txt
+# Exactly the versions in uv.lock: requirements.txt is uv's export of it.
+COPY requirements.txt requirements.txt
+RUN pip install -r requirements.txt
 
 COPY app app
 COPY ingester ingester
