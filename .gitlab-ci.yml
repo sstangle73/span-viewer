@@ -22,7 +22,7 @@ variables:
 lint:
   stage: lint
   script:
-    - pip install -q "ruff>=0.6"
+    - pip install -q "$(grep '^ruff==' requirements-dev.txt)"   # the version uv.lock holds
     - ruff check .
 
 test:
@@ -43,7 +43,7 @@ test:
     CIRCUITS_FILE: $CI_PROJECT_DIR/circuits.example.yaml
     SPAN_LIVE_SOURCE: "off"
   script:
-    - pip install -q -r app/requirements.txt -r ingester/requirements.txt "pytest>=8" "httpx>=0.27"
+    - pip install -q -r requirements-dev.txt   # uv.lock's versions, with the dev extra (uv's export)
     - python scripts/apply_schema.py --wait 90
     - python scripts/sample_data.py --days 400
     - pytest -q

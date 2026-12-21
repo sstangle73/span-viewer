@@ -43,8 +43,7 @@ echo "span-viewer: HEAD ${before:0:7} -> ${after:0:7}"
 # log stays quiet.
 if git diff --name-only "$before" "$after" | grep -qE '(^|/)requirements\.txt$'; then
   echo "span-viewer: requirements.txt changed -> pip install"
-  /opt/span-viewer/.venv/bin/pip install -q -r app/requirements.txt
-  /opt/span-viewer/.venv/bin/pip install -q -r ingester/requirements.txt
+  /opt/span-viewer/.venv/bin/pip install -q -r requirements.txt   # uv.lock's versions (uv's export)
 fi
 
 echo "span-viewer: restarting app"
