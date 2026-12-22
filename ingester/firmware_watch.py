@@ -9,23 +9,21 @@ breaking change — and it rolls out during September 2026. Everything we would
 build against today's r202627 topics has to be rewritten when it lands, so the
 right sequencing is "wait, then port once". This watcher is the trigger.
 
-It also covers the duller case: any firmware bump can change behaviour under
-app/span_local.py, and silently discovering that from a broken /live page is
-worse than getting a push.
+It also covers the duller case: any firmware bump can change what the live
+sources read, and silently discovering that from a broken /live page is worse
+than getting a push.
 
 Two alerts, both deduped through a state file so timer fires are idempotent:
 
   firmware changed      any version transition, priority 3
   r202633 reached       the eBus schema migration is now unblocked, priority 4
 
-Uses the v2 status endpoint, which is stable across the v1 sunset (2026-12-31)
-and needs no auth beyond the bearer token we already hold.
+Uses the v2 status endpoint, which outlives the v1 API (sunset 2026-12-31) and
+answers without a login, so no credentials are read or sent.
 
 Config (env or the config file, see app/config.py; defaults):
 
-   SPAN_HOST                unset: the credentials file's base_url (SPAN_BASE_URL, a
-                            full URL, still works and wins)
-   SPAN_CREDENTIALS         /etc/span-viewer/span-local-credentials.json
+   SPAN_HOST                required (SPAN_BASE_URL, a full URL, still works and wins)
    NTFY_URL, NTFY_TOPIC     no default: unset, a change is recorded and printed but
                             nothing is pushed. Treat the topic as a secret: anyone
                             who knows it can read and post. It's never printed.
@@ -51,10 +49,7 @@ import requests
 
 from app import config
 
-# Empty means SPAN_HOST, else the credentials file's base_url, the same address the app's /live uses.
 SPAN_BASE_URL = (os.environ.get('SPAN_BASE_URL', '') or config.span_base_url() or '').rstrip('/')
-SPAN_CREDENTIALS = os.environ.get(
-    'SPAN_CREDENTIALS', '/etc/span-viewer/span-local-credentials.json')
 
 NTFY = config.ntfy()          # (url, topic) or None
 APP_URL = config.app_url()    # or None
@@ -108,17 +103,9 @@ def _post_ntfy(title: str, message: str, tag: str, priority: int = 3) -> None:
 
 
 def _fetch_status() -> dict:
-    try:
-        creds = json.loads(Path(SPAN_CREDENTIALS).read_text())
-        token = creds['access_token']
-    except (OSError, json.JSONDecodeError, KeyError) as e:
-        raise RuntimeError(f'cannot read {SPAN_CREDENTIALS}: {e}') from e
-    base = SPAN_BASE_URL or str(creds.get('base_url', '')).rstrip('/')
-    if not base:
-        raise RuntimeError(f'no SPAN_BASE_URL and no base_url in {SPAN_CREDENTIALS}')
-
-    r = requests.get(f'{base}/api/v2/status',
-                     headers={'Authorization': f'Bearer {token}'}, timeout=10)
+    if not SPAN_BASE_URL:
+        raise RuntimeError('SPAN_HOST is not set')
+    r = requests.get(f'{SPAN_BASE_URL}/api/v2/status', timeout=10)
     r.raise_for_status()
     return r.json()
 
@@ -127,7 +114,7 @@ def main() -> int:
     started = datetime.datetime.now(datetime.timezone.utc)
     print(f'== firmware watch — {started.isoformat(timespec="seconds")} ==')
     # The topic is a secret: name the server only.
-    print(f'   panel: {SPAN_BASE_URL or "the credentials file base_url"}   '
+    print(f'   panel: {SPAN_BASE_URL or "SPAN_HOST not set"}   '
           f'ntfy: {NTFY[0] + " (topic set)" if NTFY else "off"}')
 
     try:
