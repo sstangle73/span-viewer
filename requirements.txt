@@ -9,9 +9,9 @@ anyio==4.16.0
     #   fastapi
     #   starlette
     #   watchfiles
-boto3==1.44.18
+boto3==1.45.8
     # via pycognito
-botocore==1.44.18
+botocore==1.45.8
     # via
     #   boto3
     #   s3transfer
@@ -25,17 +25,17 @@ click==8.5.1
     # via uvicorn
 colorama==0.4.6 ; sys_platform == 'win32'
     # via tqdm
-cryptography==51.0.0
+cryptography==51.0.1
     # via pyjwt
 envs==1.4
     # via pycognito
-fastapi==0.165.0
+fastapi==0.168.4
     # via span-viewer
 h11==0.16.0
     # via uvicorn
 httptools==0.9.0
     # via uvicorn
-idna==3.20
+idna==3.22
     # via
     #   anyio
     #   requests
@@ -49,15 +49,15 @@ markupsafe==3.0.4
     # via jinja2
 numpy==2.5.5
     # via span-viewer
-opentelemetry-api==1.45.3
+opentelemetry-api==1.46.2
     # via fastapi
 paho-mqtt==2.2.0
     # via span-viewer
-psycopg==3.3.9
+psycopg==3.3.11
     # via span-viewer
-psycopg-binary==3.3.9 ; implementation_name != 'pypy'
+psycopg-binary==3.3.11 ; implementation_name != 'pypy'
     # via psycopg
-psycopg-pool==3.3.3
+psycopg-pool==3.3.4
     # via psycopg
 pycognito==2024.5.1
     # via span-viewer
@@ -69,13 +69,13 @@ pydantic-core==2.50.5
     # via pydantic
 pyjwt==2.15.1
     # via pycognito
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
     # via botocore
 python-dotenv==1.2.4
     # via uvicorn
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via span-viewer
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   span-viewer
     #   uvicorn
@@ -83,13 +83,11 @@ requests==2.34.2
     # via
     #   pycognito
     #   span-viewer
-s3transfer==0.19.3
+s3transfer==0.19.5
     # via boto3
-six==1.17.0
-    # via python-dateutil
-starlette==1.10.0
+starlette==1.11.2
     # via fastapi
-tqdm==4.70.1
+tqdm==4.70.2
     # via span-viewer
 typing-extensions==4.16.0
     # via
@@ -106,15 +104,17 @@ typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
-tzdata==2026.6 ; sys_platform == 'win32'
-    # via psycopg
-urllib3==2.8.0
+tzdata==2026.6
+    # via
+    #   psycopg
+    #   python-dateutil
+urllib3==2.8.1
     # via
     #   botocore
     #   requests
-uvicorn==0.55.0
+uvicorn==0.58.0
     # via span-viewer
-uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+uvloop==0.24.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
     # via uvicorn
 watchfiles==1.3.0
     # via uvicorn
