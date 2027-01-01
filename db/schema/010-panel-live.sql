@@ -9,7 +9,7 @@
 --
 -- Volume sanity check at 3-s cadence:
 --   28,800 rows/day × ~50 bytes/row ≈ 1.5 MB/day raw (~10× compressed)
--- so 25 h of retention is well under a typical hypertable's working set.
+-- so 30 days of retention is well under a typical hypertable's working set.
 
 BEGIN;
 
@@ -32,11 +32,16 @@ SELECT create_hypertable('panel_live', 'ts',
     chunk_time_interval => INTERVAL '1 hour',
     if_not_exists => TRUE);
 
--- 25 h retention — covers the UI's longest zoom window (24 h) plus an
--- hour of headroom so a zoom-out at xx:59 doesn't return a half-empty
--- chart. Add-policy is idempotent in TimescaleDB ≥2.x.
-SELECT add_retention_policy('panel_live', INTERVAL '25 hours',
+-- 30 days, like space_live: about 110 MB. It was 25 hours, which covered the
+-- UI's longest zoom but left a nightly copy of the day before only an hour's
+-- slack. add_retention_policy leaves an existing policy as it is, so an older
+-- database gets the new period from the second statement.
+SELECT add_retention_policy('panel_live', INTERVAL '30 days',
     if_not_exists => TRUE);
+SELECT alter_job(job_id, config => jsonb_set(config, '{drop_after}', '"30 days"'))
+  FROM timescaledb_information.jobs
+ WHERE proc_name = 'policy_retention' AND hypertable_name = 'panel_live'
+   AND (config ->> 'drop_after')::interval <> INTERVAL '30 days';
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON panel_live TO span_app;
 

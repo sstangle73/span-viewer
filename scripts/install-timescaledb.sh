@@ -66,10 +66,16 @@ BEGIN
     END IF;
 END $$;
 
--- Create span database if missing
-SELECT 'CREATE DATABASE span OWNER span_app'
+-- Create span database if missing. postgres owns it, not span_app: postgres
+-- applies the schema and so owns its background jobs, and since TimescaleDB
+-- 2.32.2 a superuser's jobs are refused ("permission denied to run background
+-- job as superuser") in a database whose owner isn't one. Every rollup,
+-- compression and retention job then fails.
+SELECT 'CREATE DATABASE span'
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'span')
 \gexec
+ALTER DATABASE span OWNER TO postgres;
+GRANT CONNECT, TEMPORARY ON DATABASE span TO span_app;
 SQL
 
 # Load timescaledb extension in the span DB (idempotent)
